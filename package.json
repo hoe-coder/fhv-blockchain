@@ -1,7 +1,15 @@
 {
   "name": "class-bounty-board",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test test/bounty-board.test.js",
+    "chain": "hardhat node",
+    "deploy:local": "node scripts/deploy-local.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^4.0.13",
     "@nomicfoundation/hardhat-ignition": "^3.1.9",
@@ -16,6 +24,11 @@
     "hardhat": "^3.21.2",
     "mocha": "^12.0.3",
     "typescript": "~6.0.3"
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "hardhat": "3.22.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
   },
   "scripts": {
     "build": "hardhat build",
@@ -25,5 +38,14 @@
     "deploy:sepolia": "hardhat ignition deploy ignition/modules/BountyBoard.ts --network sepolia",
     "node": "hardhat node",
     "verify": "hardhat ignition verify chain-11155111"
+  "dependencies": {
+    "ethers": "https://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "overrides": {
+    "ethers": {
+      "@noble/curves": "1.9.0"
+    }
   }
 }
