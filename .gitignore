@@ -1,0 +1,10 @@
+/node_modules
+/artifacts
+/cache
+/types
+/dist
+
+# never commit secrets
+.env
+/ignition/deployments/chain-31337
+hardhat.sandbox.config.ts
