@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/bounty-board.test.js",
-    "chain": "hardhat node",
-    "deploy:local": "node scripts/deploy-local.mjs",
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "hardhat build",
+    "test": "hardhat test",
+    "export-abi": "node scripts/export-abi.ts",
+    "deploy:local": "hardhat ignition deploy ignition/modules/BountyBoard.ts --network localhost",
+    "deploy:sepolia": "hardhat ignition deploy ignition/modules/BountyBoard.ts --network sepolia",
+    "node": "hardhat node",
+    "verify": "hardhat ignition verify chain-11155111"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^4.0.13",
@@ -29,15 +31,6 @@
     "hardhat": "3.22.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
-  },
-  "scripts": {
-    "build": "hardhat build",
-    "test": "hardhat test",
-    "export-abi": "node scripts/export-abi.ts",
-    "deploy:local": "hardhat ignition deploy ignition/modules/BountyBoard.ts --network localhost",
-    "deploy:sepolia": "hardhat ignition deploy ignition/modules/BountyBoard.ts --network sepolia",
-    "node": "hardhat node",
-    "verify": "hardhat ignition verify chain-11155111"
   },
   "dependencies": {
     "ethers": "https://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz",
