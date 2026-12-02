@@ -38,6 +38,7 @@
     "deploy:sepolia": "hardhat ignition deploy ignition/modules/BountyBoard.ts --network sepolia",
     "node": "hardhat node",
     "verify": "hardhat ignition verify chain-11155111"
+  },
   "dependencies": {
     "ethers": "https://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz",
     "react": "^19.3.1",
