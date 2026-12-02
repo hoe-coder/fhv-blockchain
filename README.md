@@ -7,8 +7,8 @@ A decentralized bounty board for our class. Anyone can post a small task (for ex
 | | |
 |---|---|
 | **Live app** | `https://<your-github-user>.github.io/<repo-name>/` ← _fill in after section 4d_ |
-| **Contract (Sepolia)** | `0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b` ← _fill in after deploying_ ([Etherscan](https://sepolia.etherscan.io/address/0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b)) |
-| **ABI** | [`abi/BountyBoard.json`](abi/BountyBoard.json) |
+| **Contract (Sepolia)** | `0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b` ← _replace with the version 2 address after redeploying_ ([Etherscan](https://sepolia.etherscan.io/address/0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b)) |
+| **ABI** | [`abi/BountyBoard.json`](abi/BountyBoard.json), [`abi/KudosBadge.json`](abi/KudosBadge.json) |
 | **Pitch video** | _link to the 3–5 min video_ |
 | **Team** | Adeela Mir, _teammate_ |
 
@@ -21,8 +21,9 @@ A decentralized bounty board for our class. Anyone can post a small task (for ex
 ```
  POST                 SUBMIT                  VOTE                   FINALIZE            CLAIM
  poster locks ETH ──▶ students send answers ─▶ students vote ───────▶ anyone closes it ─▶ winner withdraws ETH
-                      (until submit deadline)  (until voting deadline)  most votes wins     (pull payment)
-                                                                        no votes → refund
+                      (+ optional IPFS file)   (until voting deadline)  most votes wins     (pull payment)
+                      (until submit deadline)                           + Kudos badge NFT
+                      no answers at all ─────────────────────────────▶ refund right away
 ```
 
 | Rule | Enforced by |
@@ -35,10 +36,29 @@ A decentralized bounty board for our class. Anyone can post a small task (for ex
 | Submit only before the submission deadline, vote only in the voting window | `block.timestamp` checks |
 | Most votes wins. A tie goes to the earlier submission | `_leadingSubmission()` |
 | No submissions **or** no votes → the poster gets the reward back | `finalize()` |
+| Nobody answered by the submission deadline → anyone can refund the poster right away (no need to wait for the voting phase) | `refundNoAnswers()` |
+| An answer can carry one optional file link, which must be an `ipfs://` link (max 200 chars) | `submit(..., attachment)` |
 | The poster can cancel (refund) only while nobody has submitted | `cancelBounty()` |
-| Winners get on-chain **kudos** (a simple win counter, not a token) | `kudos` mapping |
+| Winners get on-chain **kudos** (win counter) **and a soulbound Kudos badge NFT** (ERC-721, can't be transferred). Tier: 1–2 wins Bronze, 3–4 Silver, 5+ Gold | `kudos` mapping + `KudosBadge` contract |
 
-Every action emits an **event** (`BountyPosted`, `SubmissionAdded`, `VoteCast`, `BountyFinalized`, `BountyRefunded`, `Claimed`, `StudentRegistered`, `StudentRemoved`). The frontend reads them to show a live activity feed, and they are visible on Etherscan under "Events".
+Every action emits an **event** (`BountyPosted`, `SubmissionAdded`, `VoteCast`, `BountyFinalized`, `BountyRefunded`, `KudosAwarded`, `Claimed`, `StudentRegistered`, `StudentRemoved`). The frontend reads them to show a live activity feed, and they are visible on Etherscan under "Events".
+
+### Two contracts working together
+
+`BountyBoard` creates its own `KudosBadge` NFT contract in its constructor (`new KudosBadge()`), so it is the **only** address allowed to mint badges. When `finalize()` picks a winner it calls `kudosBadge.mint(winner, bountyId, wins)`. The badge's picture (SVG) and metadata (JSON) are generated on-chain in `tokenURI()`, so they need no server and show up on Etherscan's NFT page. All transfer and approve functions revert ("soulbound"), so reputation can't be bought.
+
+### What the website shows
+
+- Dashboard cards: total ETH paid to helpers, open bounties, ETH locked in escrow, top helper
+- Each bounty has a status badge (Open / Voting / No answers / Awaiting finalize / Closed) and a live countdown
+- Etherscan links for every bounty (post), every answer, every payout/refund, every Kudos badge and the live feed
+- Live activity feed of all contract events (loaded in small block ranges, so free RPCs don't refuse it)
+- Leaderboard with Bronze/Silver/Gold tiers and a gallery of the newest Kudos badge NFTs (pictures read straight from the contract)
+- Answer form with an optional IPFS attachment (paste a CID, an `ipfs://` link or a gateway link)
+- Pop-up notifications for each transaction: waiting for MetaMask → sent → confirmed / failed
+- Light/dark mode (🖥️/🌙/☀️ button), phone-friendly layout, a "switch to Sepolia" banner on the wrong network
+- Every wallet gets a friendly nickname and pixel avatar worked out from its address (e.g. "Happy Orca")
+- Works with both contract versions: it detects `version()` and hides the v2-only features on the first deployment
 
 ### Roles
 
@@ -56,9 +76,10 @@ Every action emits an **event** (`BountyPosted`, `SubmissionAdded`, `VoteCast`, 
 2. Open the **live app** link above and click **Connect MetaMask**.
 3. You start as a **Guest**. Click your address in the yellow banner to copy it and send it to the owner, who registers you. After that you see the **Student** badge.
 4. **Post** a bounty in the right column: title, description, reward and how many minutes the submit and vote phases last (use 2–5 minutes for a live demo).
-5. **Submit** an answer or a link while the bounty says _Submissions open_.
+5. **Submit** an answer or a link while the bounty says _Open_. Optionally attach a file: upload it to IPFS (for example with a free [Pinata](https://pinata.cloud) account or IPFS Desktop) and paste its CID or link.
 6. **Vote** for the best answer while it says _Voting_.
-7. When it says _Ready to finalize_, anyone clicks **Finalize**. The winner then sees **Claim to my wallet**.
+7. When it says _Awaiting finalize_, anyone clicks **Finalize**. The winner then sees **Claim to my wallet** and gets a Kudos badge NFT.
+8. If it says _No answers_, anyone can click **Refund the poster**; the poster then claims the ETH back.
 
 ### Without the frontend (Etherscan or console)
 
@@ -67,28 +88,32 @@ On the contract's Etherscan page (after verifying, see section 4b) use **Contrac
 | Function | Arguments | Notes |
 |---|---|---|
 | `postBounty(title, description, submissionDuration, votingDuration)` | durations in **seconds** (60 – 2,592,000) | put the reward in the `payableAmount` field (in ETH) |
-| `submit(bountyId, content)` | `0`, `"https://gist..."` | |
+| `submit(bountyId, content, attachment)` | `0`, `"https://gist..."`, `""` | attachment: `""` or `"ipfs://<CID>"` |
 | `vote(bountyId, submissionId)` | `0`, `1` | submission ids start at 0 |
 | `finalize(bountyId)` | `0` | after the voting deadline |
+| `refundNoAnswers(bountyId)` | `0` | anyone, after the submission deadline, if nobody answered |
 | `claim()` | – | withdraws your winnings / refunds |
 | `cancelBounty(bountyId)` | `0` | poster only, before any submission |
 | `registerStudents(address[])` | `["0xabc...","0xdef..."]` | owner only |
 
-Read functions: `bountyCount()`, `getBounty(id)`, `getSubmissions(id)`, `isStudent(addr)`, `kudos(addr)`, `pendingWithdrawals(addr)`, `hasVoted(id, addr)`.
+Read functions: `bountyCount()`, `getBounty(id)`, `getSubmissions(id)`, `isStudent(addr)`, `kudos(addr)`, `pendingWithdrawals(addr)`, `hasVoted(id, addr)`, `version()`, `kudosBadge()` (address of the NFT contract).
+
+On the **KudosBadge** contract: `ownerOf(tokenId)`, `balanceOf(addr)`, `tokenURI(tokenId)`, `tier(tokenId)`, `bountyOf(tokenId)`, `totalSupply()`.
 
 ---
 
 ## 3. Project structure
 
 ```
-contracts/BountyBoard.sol             the smart contract (the whole dApp logic)
+contracts/BountyBoard.sol             the smart contracts: BountyBoard (main logic) + KudosBadge (NFT) + Base64 helper
 contracts/test/ReentrancyAttacker.sol test-only attacker used to prove claim() is safe
-test/BountyBoard.ts                   17 tests: lifecycle + cheating attempts with several accounts
+test/BountyBoard.ts                   24 tests: lifecycle + cheating attempts with several accounts
 ignition/modules/BountyBoard.ts       Hardhat Ignition deployment module
 scripts/export-abi.ts                 copies the ABI to abi/ and the frontend
-abi/BountyBoard.json                  the ABI (for anyone who wants to interact without our code)
+abi/BountyBoard.json, KudosBadge.json the ABIs (for anyone who wants to interact without our code)
 frontend/                             React + Vite + TypeScript + wagmi/viem web app
 .github/workflows/pages.yml           publishes the frontend on GitHub Pages
+docs/REDEPLOY-V2.md                   step-by-step: deploy version 2 with Remix and update the address
 ```
 
 Tech stack:
@@ -109,7 +134,7 @@ Requirements: Node.js 22+, MetaMask, a free [Infura](https://app.infura.io) key,
 
 ```bash
 npm install          # contract tools
-npm test             # compiles and runs the 17 tests
+npm test             # compiles and runs the 24 tests
 ```
 
 ### 4a. Try everything locally first (optional)
@@ -136,14 +161,14 @@ In MetaMask add the network `http://127.0.0.1:8545` (chain id 31337) and import 
 
 ### 4c. Deploy to Sepolia (option B: Remix + MetaMask, no private key in any file)
 
-1. Open [remix.ethereum.org](https://remix.ethereum.org), create `BountyBoard.sol` and paste the contract.
+1. Open [remix.ethereum.org](https://remix.ethereum.org), create `BountyBoard.sol` and paste the whole file `contracts/BountyBoard.sol`.
 2. **Solidity compiler** tab: version `0.8.34`, Advanced → EVM version `paris`, optimization on (200). Compile.
-3. **Deploy & run** tab: Environment **Injected Provider – MetaMask** (MetaMask on Sepolia), contract `BountyBoard`, click **Deploy**, confirm in MetaMask.
-4. Copy the address under "Deployed Contracts".
+3. **Deploy & run** tab: Environment **Injected Provider – MetaMask** (MetaMask on Sepolia). In the **Contract** dropdown pick **`BountyBoard`** (the file also contains `KudosBadge` and `Base64`; don't deploy those, BountyBoard creates the badge contract itself). Click **Deploy**, confirm in MetaMask.
+4. Copy the address under "Deployed Contracts". The badge contract's address can be read with the `kudosBadge` button there.
 
 ### 4d. Connect the frontend and publish it
 
-1. Put the address in `frontend/src/config.ts` (`DEPLOYED_ADDRESS = "0x..."`) and in the table at the top of this README.
+1. Put the address in `frontend/src/config.ts` (`DEPLOYED_ADDRESS = "0x..."`) and in the table at the top of this README. Optional: also put the deploy block number in `DEPLOY_BLOCK` (Etherscan → the contract's creation transaction → "Block"), so the activity feed loads the complete history.
 2. Run the app locally: `cd frontend && npm install && npm run dev`, open the printed link.
 3. Connected with the deployer account, you see the **Owner** badge and the **Owner: class list** panel. Paste classmates' addresses there to register them.
 4. Publish on GitHub Pages: push to GitHub, then in the repo go to **Settings → Pages → Source: GitHub Actions**. The workflow in `.github/workflows/pages.yml` builds and publishes the site on every push to `main`. The URL appears in the **Actions** tab.
@@ -160,7 +185,10 @@ If you change the contract: `npm run build && npm run export-abi`, redeploy, and
 - **Reentrancy protection.** `claim()` sets the balance to 0 *before* sending ETH (checks-effects-interactions) and also has a `nonReentrant` lock. A test with a malicious contract proves a re-entering attacker can't drain funds.
 - **Time-based phases.** Deadlines use `block.timestamp`. Validators can shift it by a few seconds, which doesn't matter for phases that last minutes or days. The minimum phase length is 60 seconds and the maximum is 30 days, so no bounty can be locked forever.
 - **Fair, cheap tie-break.** Most votes wins and a tie goes to the earliest submission. That's deterministic and needs no randomness (true on-chain randomness is hard). No votes at all → refund, because nobody judged the answers.
-- **Kudos as a counter, not a token.** A simple `mapping(address => uint256)` keeps reputation visible without the extra complexity of an ERC-20 or NFT contract.
+- **Kudos badge as a soulbound NFT.** Each win mints an ERC-721 badge that can't be transferred, because reputation that can be bought means nothing. We wrote a minimal ERC-721 ourselves (no OpenZeppelin) so every line can be explained, and generate the picture on-chain so it can never disappear. The `kudos` counter stays as a cheap way to read the number of wins.
+- **Refund without waiting.** If nobody answered by the submission deadline, the voting phase is pointless, so `refundNoAnswers()` lets anyone release the money back to the poster right away.
+- **Files on IPFS, only the link on-chain.** Storing a file on Ethereum costs a lot of gas. IPFS addresses a file by the hash of its content (the CID), so the short `ipfs://` link stored on-chain proves exactly which file was submitted, and nobody can swap it later. The contract only accepts `ipfs://` links for attachments.
+- **Reading events in small block ranges.** Free Sepolia RPCs refuse `eth_getLogs` over many blocks. The frontend asks in chunks of 10,000 blocks and splits a chunk in half whenever the RPC refuses it, and it uses several free RPCs as fallbacks.
 - **Length limits on strings** (title ≤ 100, description ≤ 1000, answer ≤ 500 characters) keep gas costs predictable. Longer answers go in a link (gist, repo, document).
 - **No external libraries in the contract.** Everything, including the reentrancy lock, is written out in one file so every line can be explained.
 - **Events for the frontend.** The UI polls recent events every few seconds, so all classmates see posts, votes and wins appear live without a central server or database.
@@ -169,7 +197,7 @@ If you change the contract: `npm run build && npm run export-abi`, redeploy, and
 
 - Votes are public while voting runs (others can see the current leader). A commit-reveal scheme would hide votes until the end.
 - The owner is a single address. A multisig or a vote among students could manage the class list instead.
-- Answers are stored on-chain as short text or links. Larger content could live on IPFS.
+- IPFS files stay online only while someone "pins" them (e.g. a free Pinata account). The link on-chain stays, the file may not.
 
 ---
 

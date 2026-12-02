@@ -121,6 +121,31 @@
     "inputs": [
       {
         "indexed": true,
+        "internalType": "uint256",
+        "name": "bountyId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "winner",
+        "type": "address"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "tokenId",
+        "type": "uint256"
+      }
+    ],
+    "name": "KudosAwarded",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
         "internalType": "address",
         "name": "student",
         "type": "address"
@@ -322,6 +347,11 @@
             "type": "string"
           },
           {
+            "internalType": "string",
+            "name": "attachment",
+            "type": "string"
+          },
+          {
             "internalType": "uint256",
             "name": "votes",
             "type": "uint256"
@@ -423,6 +453,19 @@
   },
   {
     "inputs": [],
+    "name": "kudosBadge",
+    "outputs": [
+      {
+        "internalType": "contract KudosBadge",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "owner",
     "outputs": [
       {
@@ -490,6 +533,19 @@
   {
     "inputs": [
       {
+        "internalType": "uint256",
+        "name": "bountyId",
+        "type": "uint256"
+      }
+    ],
+    "name": "refundNoAnswers",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "address[]",
         "name": "students",
         "type": "address[]"
@@ -524,11 +580,29 @@
         "internalType": "string",
         "name": "content",
         "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "attachment",
+        "type": "string"
       }
     ],
     "name": "submit",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "version",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {

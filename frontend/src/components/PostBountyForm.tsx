@@ -3,7 +3,6 @@ import { parseEther } from "viem";
 import { bountyBoardAbi } from "../abi";
 import { CONTRACT_ADDRESS } from "../config";
 import { useTx } from "../useTx";
-import { TxNotice } from "./TxNotice";
 
 export function PostBountyForm({ disabled }: { disabled: boolean }) {
   const [title, setTitle] = useState("");
@@ -11,7 +10,7 @@ export function PostBountyForm({ disabled }: { disabled: boolean }) {
   const [reward, setReward] = useState("0.001");
   const [submitMinutes, setSubmitMinutes] = useState("5");
   const [voteMinutes, setVoteMinutes] = useState("5");
-  const { send, status } = useTx();
+  const { send, busy } = useTx();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -53,10 +52,9 @@ export function PostBountyForm({ disabled }: { disabled: boolean }) {
           <input type="number" min="1" step="any" value={voteMinutes} required onChange={(e) => setVoteMinutes(e.target.value)} />
         </label>
       </div>
-      <button className="primary" disabled={disabled || status.kind === "pending"}>
+      <button className="primary" disabled={disabled || busy}>
         Lock {reward || 0} ETH and post
       </button>
-      <TxNotice status={status} />
     </form>
   );
 }
