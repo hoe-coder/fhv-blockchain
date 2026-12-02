@@ -3,6 +3,7 @@ import { CHAIN, CONTRACT_ADDRESS } from "../config";
 import { useTheme } from "../theme";
 import { addressLink, short } from "../utils";
 import { Who } from "./Who";
+import { useSound } from "../fx";
 
 interface Props {
   isOwner: boolean;
@@ -17,12 +18,15 @@ export function Header({ isOwner, isStudent, isV2 }: Props) {
   const { connect, connectors, isPending } = useConnect();
   const { disconnect } = useDisconnect();
   const { theme, next } = useTheme();
+  const sound = useSound();
   const contractLink = addressLink(CONTRACT_ADDRESS);
 
   return (
     <header className="header">
       <div className="brand">
-        <h1>🎯 Class Bounty Board</h1>
+        <h1>
+          <span className="logo" aria-hidden="true">🎯</span> <span className="title-text">Class Bounty Board</span>
+        </h1>
         <p className="muted small">
           Post a task, lock test ETH, let the class vote. The smart contract holds the money.{" "}
           {contractLink ? (
@@ -38,6 +42,9 @@ export function Header({ isOwner, isStudent, isV2 }: Props) {
       </div>
 
       <div className="wallet">
+        <button className="icon-btn" onClick={sound.toggle} title={sound.on ? "Sound on (click to mute)" : "Sound off (click for game sounds)"} aria-label="Toggle sound">
+          {sound.on ? "🔊" : "🔇"}
+        </button>
         <button className="icon-btn" onClick={next} title={`Theme: ${theme} (click to change)`} aria-label="Change theme">
           {THEME_ICON[theme]}
         </button>

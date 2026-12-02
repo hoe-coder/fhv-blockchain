@@ -13,7 +13,7 @@ import { Who } from "./Who";
  * from its events: every StudentRegistered adds an address, every StudentRemoved takes it out again.
  * Then we double-check each address with isStudent() so the list always matches the contract.
  */
-export function ClassList({ events, status, me, owner }: { events: ChainEvent[]; status: "loading" | "ready" | "error"; me?: Address; owner?: Address }) {
+export function ClassList({ events, status, me, owner, levelOf }: { events: ChainEvent[]; status: "loading" | "ready" | "error"; me?: Address; owner?: Address; levelOf?: (a: string) => number }) {
   // Replay the events from oldest to newest. A Map keeps the order in which students joined.
   const candidates = useMemo(() => {
     const joined = new Map<string, Address>();
@@ -33,7 +33,7 @@ export function ClassList({ events, status, me, owner }: { events: ChainEvent[];
   const students = candidates.filter((_, i) => checks?.[i]?.status !== "success" || checks[i].result === true);
 
   return (
-    <section className="card">
+    <section className="card class-card">
       <h2>
         🎓 Class list <span className="class-count">{students.length}</span>
       </h2>
@@ -49,7 +49,10 @@ export function ClassList({ events, status, me, owner }: { events: ChainEvent[];
             <li key={a} className={same(a, me) ? "me" : ""}>
               <span className="rank">{i + 1}</span>
               <Who address={a} me={me} size={24} showAddress />
-              {same(a, owner) && <span className="owner-tag" title="Deployed the contract and registers students">teacher</span>}
+              <span className="cl-tags">
+                {same(a, owner) && <span className="owner-tag" title="Deployed the contract and registers students">teacher</span>}
+                {levelOf && <span className="lvl-chip">Lv {levelOf(a)}</span>}
+              </span>
             </li>
           ))}
         </ol>

@@ -13,7 +13,7 @@ interface Props {
 }
 
 /** Decodes the on-chain metadata (base64 JSON with an SVG picture) that tokenURI() returns. */
-function decode(uri: unknown): { name: string; image: string } | undefined {
+export function decode(uri: unknown): { name: string; image: string } | undefined {
   try {
     const json = atob(String(uri).replace("data:application/json;base64,", ""));
     return JSON.parse(json);

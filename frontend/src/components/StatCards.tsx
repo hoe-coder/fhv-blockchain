@@ -15,22 +15,22 @@ export function StatCards({ bounties, me }: { bounties: Bounty[]; me?: Address }
 
   return (
     <section className="stats">
-      <div className="stat">
+      <div className="stat stat-paid">
         <span className="stat-label">💸 Total paid to helpers</span>
         <b>{eth(paid)}</b>
         <span className="muted small">{won.length} {won.length === 1 ? "bounty" : "bounties"} won</span>
       </div>
-      <div className="stat">
+      <div className="stat stat-open">
         <span className="stat-label">📌 Open bounties</span>
         <b>{open.length}</b>
         <span className="muted small">of {bounties.length} posted</span>
       </div>
-      <div className="stat">
+      <div className="stat stat-escrow">
         <span className="stat-label">🔒 Locked in escrow</span>
         <b>{eth(locked)}</b>
         <span className="muted small">held by the contract</span>
       </div>
-      <div className="stat">
+      <div className="stat stat-top">
         <span className="stat-label">🏆 Top helper</span>
         {top ? (
           <>

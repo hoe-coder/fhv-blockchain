@@ -1,59 +1,94 @@
 import type { Address } from "viem";
-import { badgeHoldingsLink, eth, same, ZERO, type Bounty } from "../utils";
+import { badgeHoldingsLink, eth, same } from "../utils";
+import { avatarSvg, nickname } from "../identity";
+import { levelOf, tierOf, type PlayerStats } from "../game";
 import { Who } from "./Who";
 
-/** Same tiers as the KudosBadge contract: 1-2 wins Bronze, 3-4 Silver, 5+ Gold. */
-export function tierOf(wins: number) {
-  if (wins >= 5) return { name: "Gold", icon: "🥇" };
-  if (wins >= 3) return { name: "Silver", icon: "🥈" };
-  return { name: "Bronze", icon: "🥉" };
+interface Props {
+  players: PlayerStats[]; // already sorted: most wins first, then most XP
+  me?: Address;
+  badgeAddress?: Address;
+  onPick?: (address: string) => void; // show this player's card
 }
 
-/** Ranks winners by kudos (= bounties won). Built from finalized bounties, which matches the on-chain kudos counter. */
-export function Leaderboard({ bounties, me, badgeAddress }: { bounties: Bounty[]; me?: Address; badgeAddress?: Address }) {
-  const stats = new Map<string, { wins: number; earned: bigint }>();
-  for (const b of bounties) {
-    if (!b.finalized || b.winner === ZERO) continue;
-    const s = stats.get(b.winner) ?? { wins: 0, earned: 0n };
-    s.wins += 1;
-    s.earned += b.reward;
-    stats.set(b.winner, s);
-  }
-  const rows = [...stats.entries()].sort((a, b) => b[1].wins - a[1].wins || Number(b[1].earned - a[1].earned));
+/**
+ * Top 3 stand on a podium, everybody else is listed below.
+ * Ranked by kudos (= bounties won, same as the on-chain kudos counter), then by XP.
+ */
+export function Leaderboard({ players, me, badgeAddress, onPick }: Props) {
+  const ranked = players.filter((p) => p.xp > 0);
+  const podium = ranked.slice(0, 3);
+  const rest = ranked.slice(3, 12);
+  // Show 2nd, 1st, 3rd from left to right, like a real podium
+  const order = [podium[1], podium[0], podium[2]];
+  const place = [2, 1, 3];
 
   return (
-    <section className="card">
+    <section className="card leaderboard-card">
       <h2>🏆 Leaderboard</h2>
-      {rows.length === 0 ? (
-        <p className="muted small">No winners yet. Finalize a bounty to get on the board.</p>
+      {ranked.length === 0 ? (
+        <p className="muted small">Nobody has played yet. Post, answer or vote to get on the board.</p>
       ) : (
-        <ol className="leaderboard">
-          {rows.map(([addr, s], i) => {
-            const tier = tierOf(s.wins);
-            const nfts = badgeAddress && badgeHoldingsLink(badgeAddress, addr);
-            return (
-              <li key={addr} className={same(addr, me) ? "me" : ""}>
-                <span className="rank">{i + 1}</span>
-                <span className="lb-who">
-                  <Who address={addr} me={me} size={24} />
-                  <span className={`tier tier-${tier.name.toLowerCase()}`} title={`${tier.name} helper (1-2 wins Bronze, 3-4 Silver, 5+ Gold)`}>
-                    {tier.icon} {tier.name}
+        <>
+          <div className="podium">
+            {order.map((p, i) =>
+              p ? (
+                <button key={p.address} className={`podium-spot place-${place[i]} ${same(p.address, me) ? "me" : ""}`} onClick={() => onPick?.(p.address)} title={`${p.address}\nClick to see the player card`}>
+                  <span className="podium-medal">{["🥈", "🥇", "🥉"][i]}</span>
+                  <img className="avatar podium-avatar" src={avatarSvg(p.address)} alt="" />
+                  <span className="podium-name">{same(p.address, me) ? "You" : nickname(p.address)}</span>
+                  <span className="podium-stat">
+                    {p.wins} 🏆 · Lv {levelOf(p.xp).level}
                   </span>
+                  <span className="podium-block">{place[i]}</span>
+                </button>
+              ) : (
+                <span key={i} className={`podium-spot empty place-${place[i]}`}>
+                  <span className="podium-block">{place[i]}</span>
                 </span>
-                <span className="lb-num">
-                  {nfts ? (
-                    <a href={nfts} target="_blank" rel="noreferrer" title="See this helper's Kudos badge NFTs on Etherscan">
-                      {s.wins} kudos ↗
-                    </a>
-                  ) : (
-                    <>{s.wins} kudos</>
-                  )}
-                  <span className="muted small">{eth(s.earned)}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+              ),
+            )}
+          </div>
+          {rest.length > 0 && (
+            <ol className="leaderboard" start={4}>
+              {rest.map((p, i) => {
+                const tier = tierOf(p.wins);
+                const nfts = badgeAddress && p.wins > 0 && badgeHoldingsLink(badgeAddress, p.address);
+                return (
+                  <li
+                    key={p.address}
+                    className={same(p.address, me) ? "me" : ""}
+                    onClick={(e) => !(e.target as HTMLElement).closest("a") && onPick?.(p.address)}
+                  >
+                    <span className="rank">{i + 4}</span>
+                    <span className="lb-who">
+                      <Who address={p.address} me={me} size={24} />
+                      <span className="lb-tags">
+                        <span className="lvl-chip">Lv {levelOf(p.xp).level}</span>
+                        {p.wins > 0 && (
+                          <span className={`tier tier-${tier.name.toLowerCase()}`}>
+                            {tier.icon} {tier.name}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                    <span className="lb-num">
+                      {nfts ? (
+                        <a href={nfts} target="_blank" rel="noreferrer" title="See this player's Kudos badge NFTs on Etherscan">
+                          {p.wins} kudos ↗
+                        </a>
+                      ) : (
+                        <>{p.wins} kudos</>
+                      )}
+                      <span className="muted small">{p.earned > 0n ? eth(p.earned) : `${p.xp} XP`}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <p className="muted small lb-hint">Tap a player to see their card. Kudos tiers: 1 win Bronze, 3 Silver, 5 Gold.</p>
+        </>
       )}
     </section>
   );
