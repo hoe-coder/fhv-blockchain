@@ -3,6 +3,8 @@
 /cache
 /types
 /dist
+.idea/
+.DS_Store
 
 # never commit secrets
 .env
