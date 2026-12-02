@@ -1,20 +1,14 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "lib": ["ES2022", "DOM"],
-    "jsx": "react-jsx",
-    "strict": true,
     "lib": ["es2023"],
     "module": "node20",
     "target": "es2023",
+    "strict": true,
     "skipLibCheck": true,
-    "noEmit": true
-  },
-  "include": ["src"]
+    "noEmit": true,
     "outDir": "dist",
     "types": ["node", "mocha"],
     "verbatimModuleSyntax": true
-  }
+  },
+  "include": ["hardhat.config.ts", "scripts", "ignition", "test"]
 }

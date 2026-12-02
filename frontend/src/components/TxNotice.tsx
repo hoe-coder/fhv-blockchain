@@ -1,5 +1,10 @@
-import type { TxStatus } from "../useTx";
 import { txLink } from "../utils";
+
+type TxStatus =
+  | { kind: "idle" }
+  | { kind: "pending"; label: string }
+  | { kind: "ok"; label: string; hash: string }
+  | { kind: "error"; message: string };
 
 export function TxNotice({ status }: { status: TxStatus }) {
   if (status.kind === "idle") return null;
