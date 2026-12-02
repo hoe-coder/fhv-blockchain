@@ -7,6 +7,32 @@ import type { TxIndex } from "../useChainEvents";
 import { useTx } from "../useTx";
 import { countdown, eth, ipfsGateway, nftLink, PHASE_LABEL, phaseOf, same, toIpfsLink, txLink, ZERO, type Bounty, type Submission } from "../utils";
 import { Who } from "./Who";
+import { popText } from "../fx";
+
+/**
+ * A round timer like in a game: the ring empties as the phase runs out and turns red in the last minute.
+ * phaseStart may be unknown (still loading) – then the ring is shown full.
+ */
+function CountdownRing({ end, start, now, label }: { end: bigint; start?: number; now: number; label: string }) {
+  const left = Math.max(0, Number(end) - now);
+  const total = start !== undefined ? Math.max(1, Number(end) - start) : left || 1;
+  const frac = Math.min(1, left / total);
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const level = left < 60 ? "urgent" : frac < 0.33 ? "low" : "ok";
+  return (
+    <div className={`ring ring-${level}`} title={`${label} ${new Date(Number(end) * 1000).toLocaleString()}`}>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle className="ring-track" cx="32" cy="32" r={r} />
+        <circle className="ring-fill" cx="32" cy="32" r={r} strokeDasharray={c} strokeDashoffset={c * (1 - frac)} />
+      </svg>
+      <span className="ring-text">
+        <b>{countdown(end, now)}</b>
+        <small>{label}</small>
+      </span>
+    </div>
+  );
+}
 
 interface Props {
   bounty: Bounty;
@@ -20,6 +46,7 @@ interface Props {
   isV2: boolean; // new contract with refunds, badges and attachments
   txs: TxIndex;
   badgeAddress?: Address;
+  postedAt?: number; // unix time of the block the bounty was posted in (for the countdown ring)
 }
 
 const isUrl = (s: string) => /^https?:\/\/\S+$/.test(s.trim());
@@ -35,7 +62,7 @@ function TxLink({ hash, label = "tx" }: { hash?: string; label?: string }) {
   );
 }
 
-export function BountyCard({ bounty: b, submissions, now, me, isStudent, iSubmitted, iVoted, canWrite, isV2, txs, badgeAddress }: Props) {
+export function BountyCard({ bounty: b, submissions, now, me, isStudent, iSubmitted, iVoted, canWrite, isV2, txs, badgeAddress, postedAt }: Props) {
   const phase = phaseOf(b, now, submissions.length);
   const { send, busy: sending } = useTx();
   const [answer, setAnswer] = useState("");
@@ -48,7 +75,9 @@ export function BountyCard({ bounty: b, submissions, now, me, isStudent, iSubmit
 
   // Seconds left in the current phase, for the countdown chip
   const deadline = phase === "open" ? b.submissionDeadline : phase === "voting" ? b.votingDeadline : undefined;
-  const secondsLeft = deadline ? Number(deadline) - now : 0;
+  const phaseStart = phase === "open" ? postedAt : Number(b.submissionDeadline);
+  const arena = submissions.length > 0 && phase !== "open"; // "battle" layout: answers side by side with vote bars
+  const maxVotes = Math.max(1, ...submissions.map((s) => Number(s.votes)));
 
   // Why can't I act? Shown as a hint so users understand the contract's rules.
   let submitHint = "";
@@ -84,16 +113,16 @@ export function BountyCard({ bounty: b, submissions, now, me, isStudent, iSubmit
           <span className="dot" />
           {PHASE_LABEL[phase]}
         </span>
-        {deadline !== undefined && (
-          <span className={`countdown ${secondsLeft < 60 ? "urgent" : ""}`} title={new Date(Number(deadline) * 1000).toLocaleString()}>
-            ⏱ {countdown(deadline, now)}
-          </span>
-        )}
-        <span className="reward">{eth(b.reward)}</span>
+        <span className="reward" title="Locked in the contract until the bounty is finalized">
+          🪙 {eth(b.reward)}
+        </span>
       </div>
-      <h3>
-        <span className="muted">#{b.id}</span> {b.title}
-      </h3>
+      <div className="bounty-head">
+        <h3>
+          <span className="muted">#{b.id}</span> {b.title}
+        </h3>
+        {deadline !== undefined && <CountdownRing end={deadline} start={phaseStart} now={now} label={phase === "open" ? "to answer" : "to vote"} />}
+      </div>
       {b.description && <p className="desc">{b.description}</p>}
       <p className="muted small meta">
         <span>Posted by</span> <Who address={b.poster} me={me} size={18} /> <TxLink hash={txs.posted.get(b.id)} label="posted" />
@@ -130,21 +159,23 @@ export function BountyCard({ bounty: b, submissions, now, me, isStudent, iSubmit
 
       {(submissions.length > 0 || phase === "open") && (
         <h4>
-          Answers ({submissions.length}){phase !== "open" && totalVotes > 0 && ` · ${totalVotes} votes`}
+          {arena && phase === "voting" ? "⚔️ Battle: vote for the best answer" : `Answers (${submissions.length})`}
+          {phase !== "open" && totalVotes > 0 && ` · ${totalVotes} votes`}
         </h4>
       )}
       {submissions.length === 0 && phase === "open" && <p className="muted small">No answers yet. Be the first!</p>}
-      <ul className="subs">
+      <ul className={`subs ${arena ? "arena" : ""} ${arena && submissions.length === 2 ? "versus" : ""}`}>
         {submissions.map((s, i) => {
           const mine = same(s.submitter, me);
           const isWinner = phase === "closed" && same(b.winner, s.submitter);
           const canVote = phase === "voting" && isStudent && !iAmPoster && !iVoted && !mine;
+          const leading = arena && phase !== "closed" && Number(s.votes) > 0 && Number(s.votes) === maxVotes;
           return (
-            <li key={i} className={isWinner ? "winner" : ""}>
+            <li key={i} data-sub={`${b.id}-${i}`} className={`${isWinner ? "winner" : ""} ${leading ? "leading" : ""} ${mine ? "mine" : ""}`}>
+              {isWinner && <span className="crown" aria-hidden="true">👑</span>}
               <div className="sub-main">
                 <span className="small sub-who">
-                  {isWinner && "🏆 "}
-                  <Who address={s.submitter} me={me} size={18} />
+                        <Who address={s.submitter} me={me} size={18} />
                   <TxLink hash={txs.submitted.get(`${b.id}-${i}`)} />
                 </span>
                 {isUrl(s.content) ? (
@@ -160,10 +191,23 @@ export function BountyCard({ bounty: b, submissions, now, me, isStudent, iSubmit
                   </a>
                 )}
               </div>
+              {arena && (
+                <div className="vote-bar" title={`${s.votes} of ${totalVotes} votes`}>
+                  <span style={{ width: `${totalVotes ? (Number(s.votes) / totalVotes) * 100 : 0}%` }} />
+                </div>
+              )}
               <div className="sub-side">
                 {phase !== "open" && <span className="votes">{s.votes.toString()} 👍</span>}
+                {leading && <span className="lead-tag">🔥 leading</span>}
                 {canVote && (
-                  <button disabled={busy} onClick={() => send("Vote", { ...contract, functionName: "vote", args: [BigInt(b.id), BigInt(i)] })}>
+                  <button
+                    className="vote-btn"
+                    disabled={busy}
+                    onClick={async (e) => {
+                      const btn = e.currentTarget;
+                      if (await send("Vote", { ...contract, functionName: "vote", args: [BigInt(b.id), BigInt(i)] })) popText("Vote locked in! 🗳️", btn, "info");
+                    }}
+                  >
                     Vote
                   </button>
                 )}

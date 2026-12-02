@@ -17,6 +17,11 @@ import { KudosBadges } from "./components/KudosBadges";
 import { AdminPanel } from "./components/AdminPanel";
 import { ActivityFeed } from "./components/ActivityFeed";
 import { ClassList } from "./components/ClassList";
+import { PlayerCard } from "./components/PlayerCard";
+import { Quests } from "./components/Quests";
+import { levelOf, playerStats, questsFor } from "./game";
+import { useBlockTimes } from "./useBlockTimes";
+import { useCelebrations } from "./useCelebrations";
 
 const contract = { address: CONTRACT_ADDRESS, abi: bountyBoardAbi } as const;
 
@@ -66,6 +71,28 @@ export default function App() {
   // ---- Live events (activity feed + Etherscan links) ----------------------
   const { events, status: eventStatus } = useChainEvents();
   const txs = useMemo(() => indexEvents(events), [events]);
+
+  // ---- Game layer: XP, levels, quests, celebrations (all from on-chain data) --
+  useCelebrations(events, eventStatus, me);
+  const stats = useMemo(() => playerStats(events, bounties), [events, bountyData]); // eslint-disable-line react-hooks/exhaustive-deps
+  const players = [...stats.values()].sort((a, b) => b.wins - a.wins || b.xp - a.xp);
+  const [picked, setPicked] = useState<string | undefined>(); // player card of someone else
+  const shownPlayer = picked ?? me ?? (players[0]?.xp ? players[0].address : undefined);
+  const statsOf = (a?: string) => (a ? stats.get(a.toLowerCase()) : undefined);
+  // Block times: when each bounty was posted (countdown rings) and when my own actions happened (daily quests)
+  const timedBlocks = useMemo(
+    () =>
+      events
+        .filter((e) => (e.eventName === "BountyPosted" && !bounties[Number(e.args.bountyId)]?.finalized) || (me && Object.values(e.args).some((v) => typeof v === "string" && v.toLowerCase() === me.toLowerCase())))
+        .map((e) => e.blockNumber),
+    [events, bountyData, me], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const blockTime = useBlockTimes(timedBlocks);
+  const postedAt = (id: number) => {
+    const block = events.find((e) => e.eventName === "BountyPosted" && Number(e.args.bountyId) === id)?.blockNumber;
+    return block !== undefined ? blockTime(block) : undefined;
+  };
+  const quests = me ? questsFor(me, events, statsOf(me), blockTime) : undefined;
 
   const claimTx = useTx();
   const isOwner = !!me && !!owner && me.toLowerCase() === owner.toLowerCase();
@@ -132,15 +159,26 @@ export default function App() {
                 isV2={isV2}
                 txs={txs}
                 badgeAddress={badgeAddress}
+                postedAt={postedAt(b.id)}
               />
             ))}
           </div>
 
           <aside className="side-col">
+            <PlayerCard
+              player={shownPlayer}
+              stats={statsOf(shownPlayer)}
+              players={players}
+              me={me}
+              events={events}
+              badgeAddress={isV2 ? badgeAddress : undefined}
+              onPick={setPicked}
+            />
+            <Quests quests={quests} />
             <PostBountyForm disabled={!canWrite} />
-            <Leaderboard bounties={bounties} me={me} badgeAddress={badgeAddress} />
+            <Leaderboard players={players} me={me} badgeAddress={badgeAddress} onPick={setPicked} />
             {isV2 && badgeAddress && <KudosBadges badgeAddress={badgeAddress} events={events} me={me} />}
-            <ClassList events={events} status={eventStatus} me={me} owner={owner} />
+            <ClassList events={events} status={eventStatus} me={me} owner={owner} levelOf={(a) => levelOf(statsOf(a)?.xp ?? 0).level} />
             <ActivityFeed events={events} status={eventStatus} />
             {isOwner && <AdminPanel disabled={!canWrite} />}
           </aside>
