@@ -271,3 +271,13 @@ footer { margin-top: 24px; text-align: center; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Class list: everyone registered as a student */
+.class-count { margin-left: 4px; font-size: 0.8rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+.class-list { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow: auto; }
+.class-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.class-list li:last-child { border-bottom: 0; }
+.class-list li.me { background: var(--accent-soft); border-radius: 8px; padding-inline: 6px; }
+.class-list .who { min-width: 0; overflow: hidden; }
+.class-list .who-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.owner-tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }

@@ -16,6 +16,7 @@ import { Leaderboard } from "./components/Leaderboard";
 import { KudosBadges } from "./components/KudosBadges";
 import { AdminPanel } from "./components/AdminPanel";
 import { ActivityFeed } from "./components/ActivityFeed";
+import { ClassList } from "./components/ClassList";
 
 const contract = { address: CONTRACT_ADDRESS, abi: bountyBoardAbi } as const;
 
@@ -139,6 +140,7 @@ export default function App() {
             <PostBountyForm disabled={!canWrite} />
             <Leaderboard bounties={bounties} me={me} badgeAddress={badgeAddress} />
             {isV2 && badgeAddress && <KudosBadges badgeAddress={badgeAddress} events={events} me={me} />}
+            <ClassList events={events} status={eventStatus} me={me} owner={owner} />
             <ActivityFeed events={events} status={eventStatus} />
             {isOwner && <AdminPanel disabled={!canWrite} />}
           </aside>
