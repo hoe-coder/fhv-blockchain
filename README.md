@@ -193,6 +193,10 @@ If you change the contract: `npm run build && npm run export-abi`, redeploy, and
 - **No external libraries in the contract.** Everything, including the reentrancy lock, is written out in one file so every line can be explained.
 - **Events for the frontend.** The UI polls recent events every few seconds, so all classmates see posts, votes and wins appear live without a central server or database.
 
+### Video
+
+<a href="video.mp4">Video URL : Explanation Video</a>
+
 ### Limitations / possible extensions
 
 - Votes are public while voting runs (others can see the current leader). A commit-reveal scheme would hide votes until the end.
