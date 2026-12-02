@@ -6,11 +6,11 @@ A decentralized bounty board for our class. Anyone can post a small task (for ex
 
 | | |
 |---|---|
-| **Live app** | `https://fhv-blockchain.vercel.app/` ← _TODO: add the GitHub Pages link once it is published_ |
+| **Live app** | `https://fhv-blockchain.vercel.app/`  |
 | **Contract (Sepolia)** | `0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e` ([Etherscan](https://sepolia.etherscan.io/address/0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e)) |
 | **ABI** | [`abi/BountyBoard.json`](abi/BountyBoard.json), [`abi/KudosBadge.json`](abi/KudosBadge.json) |
 | **Pitch video** | _TODO: add the video link_ |
-| **Team** | Adeela Mir, ÖNER Hüseyin |
+| **Team** | Adeela Shaheen Mir, ÖNER Hüseyin |
 
 ![The bounty board in game mode (local test with 7 accounts)](docs/screenshots/game-desktop-light.png)
 
