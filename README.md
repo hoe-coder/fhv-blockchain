@@ -6,13 +6,17 @@ A decentralized bounty board for our class. Anyone can post a small task (for ex
 
 | | |
 |---|---|
-| **Live app** | `https://<your-github-user>.github.io/<repo-name>/` ← _fill in after section 4d_ |
-| **Contract (Sepolia)** | `0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b` ← _replace with the version 2 address after redeploying_ ([Etherscan](https://sepolia.etherscan.io/address/0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b)) |
+| **Live app** | `https://fhv-blockchain.vercel.app/`  |
+| **Contract (Sepolia)** | `0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e` ([Etherscan](https://sepolia.etherscan.io/address/0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e)) |
 | **ABI** | [`abi/BountyBoard.json`](abi/BountyBoard.json), [`abi/KudosBadge.json`](abi/KudosBadge.json) |
-| **Pitch video** | _link to the 3–5 min video_ |
-| **Team** | Adeela Mir, _teammate_ |
+| **Pitch video** | _TODO: add the video link_ |
+| **Team** | Adeela Shaheen Mir, ÖNER Hüseyin |
 
-![The bounty board after a finished bounty](docs/screenshots/winner.png)
+![The bounty board in game mode (local test with 7 accounts)](docs/screenshots/game-desktop-light.png)
+
+| Win celebration | Phone, dark mode |
+|---|---|
+| ![Win celebration](docs/screenshots/game-win-celebration.png) | ![Phone, dark mode](docs/screenshots/game-phone-dark.png) |
 
 ---
 
@@ -56,6 +60,8 @@ Every action emits an **event** (`BountyPosted`, `SubmissionAdded`, `VoteCast`, 
 - Leaderboard with Bronze/Silver/Gold tiers and a gallery of the newest Kudos badge NFTs (pictures read straight from the contract)
 - Answer form with an optional IPFS attachment (paste a CID, an `ipfs://` link or a gateway link)
 - Pop-up notifications for each transaction: waiting for MetaMask → sent → confirmed / failed
+- **Class list:** a live list of every registered student with nickname, avatar and address (built from the `StudentRegistered` / `StudentRemoved` events), with the owner marked as teacher
+- **Game mode:** XP and levels (Rookie → Legend), player cards with a trophy shelf of Kudos NFTs, daily quests and achievements, a 🥇🥈🥉 leaderboard podium, countdown rings, a side-by-side "VS" voting view, and confetti / flying coins / +1 pops for wins, rewards and votes. It is frontend only: XP and quests are calculated from the contract's events, so they cost no gas and need no contract change. See [`docs/GAME-MODE.md`](docs/GAME-MODE.md)
 - Light/dark mode (🖥️/🌙/☀️ button), phone-friendly layout, a "switch to Sepolia" banner on the wrong network
 - Every wallet gets a friendly nickname and pixel avatar worked out from its address (e.g. "Happy Orca")
 - Works with both contract versions: it detects `version()` and hides the v2-only features on the first deployment
@@ -207,7 +213,9 @@ If you change the contract: `npm run build && npm run export-abi`, redeploy, and
 
 ## 6. How AI was used
 
-_Write this in your own words._ For example: which parts you got help with from an AI assistant (e.g. first draft of the contract, tests or frontend), what you checked, changed and decided yourselves, and how you made sure you can explain every line.
+We used Claude (an AI assistant) as a support tool, mainly to explain concepts (escrow, reentrancy, soulbound NFTs), help debug errors during deployment, and suggest code for parts of the frontend and contract.
+
+We designed the project ourselves: the idea, the rules (roles, refunds, voting), and the tech stack. We reviewed and adjusted the code, deployed the contract on Sepolia, tested the full flow with several MetaMask accounts, and checked the transactions on Etherscan. We understand and can explain every part of the code.
 
 ---
 

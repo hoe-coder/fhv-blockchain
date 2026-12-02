@@ -6,8 +6,9 @@ Our contract is **already deployed** on the Sepolia test network, so you do **no
 
 | | |
 |---|---|
-| Contract address (Sepolia) | `0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b` (version 1; Adeela replaces this after deploying version 2, see `docs/REDEPLOY-V2.md`) |
-| Contract on Etherscan | https://sepolia.etherscan.io/address/0xfC9c1340b519314B4fBB4feB55c5b9f24D67Cb8b |
+| Contract address (Sepolia) | `0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e` (version 2) |
+| Contract on Etherscan | https://sepolia.etherscan.io/address/0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e |
+| Live website (no install needed) | https://fhv-blockchain.vercel.app/ |
 | Code on GitHub | https://github.com/hoe-coder/fhv-blockchain (branch `bounty-board`) |
 | Owner (registers students) | Adeela, wallet `0x2F1D5DF25e65B8F3E5F33beD3545EFdf5118669a` |
 
@@ -127,18 +128,20 @@ All 24 should show a green check mark. This runs on a local test blockchain, so 
 | Yellow `npm WARN deprecated` messages | Harmless, ignore them. |
 | "Request exceeds defined limit" when clicking Finalize | A temporary problem with the free network connection. Wait a few seconds and click again. |
 | The **Live activity** panel says "Loading…" for a while | It reads the contract's history in small pieces from free Sepolia servers. Give it 10–30 seconds. All events are also on Etherscan under the contract's **Events** tab. |
-| A small grey **v1** tag next to the contract address | The site is still connected to the first contract version. Refunds-without-waiting, Kudos badges and attachments appear once Adeela deploys version 2. |
 | Etherscan shows "Redeem Delegations" instead of our function name | That comes from MetaMask's "smart account" feature. The transaction still went to our contract. |
 | Buttons say you are not a student | Adeela hasn't registered that address yet, or you're on a different MetaMask account. Check which account is selected. |
 | `npm` or `node` "is not recognized" | Close and reopen PowerShell, or restart your PC after installing Node.js. |
 
 ---
 
-## What's left for the submission (deadline 2 December)
+## Quick option: no install
 
-0. **Adeela:** deploy contract version 2 and update the address (step-by-step guide: `docs/REDEPLOY-V2.md`).
-1. **Your name** in the "Team" row at the top of `README.md`.
-2. The **"How AI was used"** section in `README.md` (section 6). Write it in our own words.
-3. A **3–5 minute video**. The script is in `docs/PITCH.md`.
+If you only want to use the app, open the **live website** https://fhv-blockchain.vercel.app/ with MetaMask on Sepolia and skip Part 1 (except MetaMask) and Part 3.
+
+## New in version 2
+
+- Refunds when nobody answers or votes, soulbound **Kudos badge NFTs** for winners, optional **IPFS** attachments.
+- **Class list** card showing every registered student.
+- **Game mode:** XP and levels, player cards, daily quests, leaderboard podium, VS voting view, confetti and coins. Sound is off by default (🔇 button). See `docs/GAME-MODE.md`.
 
 Questions? Message Adeela.
