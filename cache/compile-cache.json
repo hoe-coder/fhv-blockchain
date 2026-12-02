@@ -1,0 +1,30 @@
+{
+  "/opt/homebrew/var/www/blockhain/coding-project/contracts/BountyBoard.sol": {
+    "jobHash": "solc-0_8_34-11a6cab720ed7ff8e0bc02178a1b9bd7fbf6a2c6",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/opt/homebrew/var/www/blockhain/coding-project/artifacts/contracts/BountyBoard.sol/BountyBoard.json"
+    ],
+    "buildInfoPath": "/opt/homebrew/var/www/blockhain/coding-project/artifacts/build-info/solc-0_8_34-42d92f747a4b91e42ec5777110c15a7e2022e58a.json",
+    "buildInfoOutputPath": "/opt/homebrew/var/www/blockhain/coding-project/artifacts/build-info/solc-0_8_34-42d92f747a4b91e42ec5777110c15a7e2022e58a.output.json",
+    "typeFilePath": "/opt/homebrew/var/www/blockhain/coding-project/artifacts/contracts/BountyBoard.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/opt/homebrew/var/www/blockhain/coding-project/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/opt/homebrew/var/www/blockhain/coding-project/contracts/test/ReentrancyAttacker.sol": {
+    "jobHash": "solc-0_8_34-f4f08eb66b1082bca6ec454c4194012582df4386",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/opt/homebrew/var/www/blockhain/coding-project/artifacts/contracts/test/ReentrancyAttacker.sol/ReentrancyAttacker.json"
+    ],
+    "buildInfoPath": "/opt/homebrew/var/www/blockhain/coding-project/artifacts/build-info/solc-0_8_34-42d92f747a4b91e42ec5777110c15a7e2022e58a.json",
+    "buildInfoOutputPath": "/opt/homebrew/var/www/blockhain/coding-project/artifacts/build-info/solc-0_8_34-42d92f747a4b91e42ec5777110c15a7e2022e58a.output.json",
+    "typeFilePath": "/opt/homebrew/var/www/blockhain/coding-project/artifacts/contracts/test/ReentrancyAttacker.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/opt/homebrew/var/www/blockhain/coding-project/artifacts",
+    "emitsTypeDeclarations": true
+  }
+}
