@@ -6,7 +6,7 @@ A decentralized bounty board for our class. Anyone can post a small task (for ex
 
 | | |
 |---|---|
-| **Live app** | `https://fhv-blockchain.vercel.app/`  |
+| **Live app** | <a href="https://fhv-blockchain.vercel.app/">`https://fhv-blockchain.vercel.app/`</a>  |
 | **Contract (Sepolia)** | `0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e` ([Etherscan](https://sepolia.etherscan.io/address/0x8F8C44477f81A32a7A2Ee2a32A6c89b41f31D42e)) |
 | **ABI** | [`abi/BountyBoard.json`](abi/BountyBoard.json), [`abi/KudosBadge.json`](abi/KudosBadge.json) |
 | **Pitch video** | _<a href="video.mp4">Video URI</a>_ |
